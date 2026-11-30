@@ -1,0 +1,15 @@
+local.file_match "nextcloud" {
+  path_targets = [{"__path__" = "/var/log/nextcloud/data/nextcloud.log", "job" = "nextcloud_logs"}]
+  sync_period = "5s"
+}
+
+loki.source.file "nextcloud" {
+  targets    = local.file_match.nextcloud.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

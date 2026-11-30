@@ -1,0 +1,7 @@
+NAME                            IMAGE                        COMMAND                  SERVICE      CREATED         STATUS         PORTS
+lab01-monitoring-alloy-1        grafana/alloy:v1.8.0         "/bin/alloy run --st…"   alloy        4 minutes ago   Up 4 minutes   
+lab01-monitoring-exporter-1     lab01-monitoring-exporter    "python -u exporter.…"   exporter     4 minutes ago   Up 4 minutes   9100/tcp
+lab01-monitoring-grafana-1      grafana/grafana:11.6.0       "/run.sh"                grafana      4 minutes ago   Up 4 minutes   127.0.0.1:3000->3000/tcp
+lab01-monitoring-loki-1         grafana/loki:3.4.2           "/usr/bin/loki -conf…"   loki         4 minutes ago   Up 4 minutes   3100/tcp
+lab01-monitoring-nextcloud-1    lab01-monitoring-nextcloud   "/entrypoint.sh apac…"   nextcloud    4 minutes ago   Up 4 minutes   127.0.0.1:8080->80/tcp
+lab01-monitoring-prometheus-1   prom/prometheus:v3.2.1       "/bin/prometheus --c…"   prometheus   4 minutes ago   Up 4 minutes   127.0.0.1:9090->9090/tcp
