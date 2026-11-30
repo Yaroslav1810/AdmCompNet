@@ -1,0 +1,17 @@
+groups:
+  - name: nextcloud
+    rules:
+      - alert: NextcloudMaintenance
+        expr: nextcloud_maintenance == 1
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: Nextcloud is in maintenance mode
+      - alert: NextcloudUnavailable
+        expr: nextcloud_healthy == 0 or up{job="nextcloud"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: Nextcloud or its exporter is unavailable
