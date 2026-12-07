@@ -1,0 +1,46 @@
+$ docker compose exec -T server ansible --version
+ansible [core 2.18.6]
+  config file = /work/ansible.cfg
+  configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /opt/ansible/lib/python3.11/site-packages/ansible
+  ansible collection location = /root/.ansible/collections:/usr/share/ansible/collections
+  executable location = /opt/ansible/bin/ansible
+  python version = 3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0] (/opt/ansible/bin/python3)
+  jinja version = 3.1.6
+  libyaml = True
+
+$ docker compose exec -T server ansible my_servers -m ping
+local_server | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+
+$ docker compose exec -T server ansible my_servers -m setup -a filter=ansible_distribution*
+local_server | SUCCESS => {
+    "ansible_facts": {
+        "ansible_distribution": "Debian",
+        "ansible_distribution_file_parsed": true,
+        "ansible_distribution_file_path": "/etc/os-release",
+        "ansible_distribution_file_variety": "Debian",
+        "ansible_distribution_major_version": "12",
+        "ansible_distribution_minor_version": "15",
+        "ansible_distribution_release": "bookworm",
+        "ansible_distribution_version": "12.15"
+    },
+    "changed": false
+}
+
+$ docker compose exec -T server ansible my_servers -m shell -a "echo test_file_content > /tmp/lab02-adhoc.txt"
+local_server | CHANGED | rc=0 >>
+
+
+$ docker compose exec -T server ansible my_servers -m command -a "cat /tmp/lab02-adhoc.txt"
+local_server | CHANGED | rc=0 >>
+test_file_content
+
+$ docker compose exec -T server ansible my_servers -m file -a "path=/tmp/lab02-adhoc.txt state=absent"
+local_server | CHANGED => {
+    "changed": true,
+    "path": "/tmp/lab02-adhoc.txt",
+    "state": "absent"
+}

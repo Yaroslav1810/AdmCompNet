@@ -1,0 +1,49 @@
+$ docker compose exec -T server ansible-playbook file_tasks.yml
+
+PLAY [Create inspect modify and remove a file] *********************************
+
+TASK [Create dedicated directory] **********************************************
+changed: [local_server]
+
+TASK [Create file with initial text] *******************************************
+changed: [local_server]
+
+TASK [Read initial text] *******************************************************
+ok: [local_server]
+
+TASK [Check initial text] ******************************************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Change file text] ********************************************************
+changed: [local_server]
+
+TASK [Read changed text] *******************************************************
+ok: [local_server]
+
+TASK [Check changed text] ******************************************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Remove test file] ********************************************************
+changed: [local_server]
+
+TASK [Inspect removed file] ****************************************************
+ok: [local_server]
+
+TASK [Check file was removed] **************************************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Remove empty test directory] *********************************************
+changed: [local_server]
+
+PLAY RECAP *********************************************************************
+local_server               : ok=11   changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

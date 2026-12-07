@@ -16,6 +16,7 @@
 | Работа | Материалы |
 | --- | --- |
 | № 1. Мониторинг и логирование Nextcloud | [lab01](lab01/README.md) |
+| № 2. Ansible и Caddy | [lab02](lab02/README.md) |
 | № 3. Отказоустойчивый кластер PostgreSQL | [lab03-ha-postgres-cluster](lab03-ha-postgres-cluster/README.md) |
 
 В папках работ находятся конфигурации, отчёты, результаты проверок и скриншоты.

@@ -1,0 +1,107 @@
+- name: Check supported platform
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == 'Debian'
+      - caddy_service_manager in ['systemd', 'supervisor']
+
+- name: Install repository dependencies
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - debian-keyring
+      - debian-archive-keyring
+      - apt-transport-https
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Download Caddy signing key
+  ansible.builtin.get_url:
+    url: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
+    dest: /usr/share/keyrings/caddy-stable.asc
+    mode: '0644'
+
+- name: Configure Caddy repository
+  ansible.builtin.apt_repository:
+    repo: deb [signed-by=/usr/share/keyrings/caddy-stable.asc] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main
+    filename: caddy-stable
+    state: present
+
+- name: Install Caddy
+  ansible.builtin.apt:
+    name: caddy
+    state: present
+
+- name: Create site directory
+  ansible.builtin.file:
+    path: '{{ caddy_root }}'
+    state: directory
+    owner: caddy
+    group: caddy
+    mode: '0755'
+
+- name: Create log directory
+  ansible.builtin.file:
+    path: '{{ caddy_log | dirname }}'
+    state: directory
+    owner: caddy
+    group: caddy
+    mode: '0750'
+
+- name: Prepare access log permissions
+  ansible.builtin.file:
+    path: '{{ caddy_log }}'
+    state: touch
+    owner: caddy
+    group: caddy
+    mode: '0640'
+    access_time: preserve
+    modification_time: preserve
+
+- name: Copy web page
+  ansible.builtin.copy:
+    src: index.html
+    dest: '{{ caddy_root }}/index.html'
+    owner: caddy
+    group: caddy
+    mode: '0644'
+
+- name: Render Caddy configuration
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: /etc/caddy/Caddyfile
+    owner: root
+    group: caddy
+    mode: '0644'
+    validate: /usr/bin/caddy validate --config %s --adapter caddyfile
+  notify: Reload Caddy
+
+- name: Start Caddy with systemd
+  ansible.builtin.systemd_service:
+    name: caddy
+    enabled: true
+    state: started
+  when: caddy_service_manager == 'systemd'
+
+- name: Inspect Caddy process
+  ansible.builtin.command: supervisorctl status caddy
+  register: caddy_status
+  changed_when: false
+  failed_when: caddy_status.rc not in [0, 3]
+  when: caddy_service_manager == 'supervisor'
+
+- name: Start Caddy with supervisor
+  ansible.builtin.command: supervisorctl start caddy
+  when:
+    - caddy_service_manager == 'supervisor'
+    - "'RUNNING' not in caddy_status.stdout"
+  changed_when: true
+
+- name: Apply pending configuration
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for HTTPS listener
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 443
+    timeout: 30

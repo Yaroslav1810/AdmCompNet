@@ -1,0 +1,5 @@
+- name: Configure Caddy
+  hosts: my_servers
+  become: true
+  roles:
+    - caddy_deploy

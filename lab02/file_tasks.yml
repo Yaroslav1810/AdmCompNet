@@ -1,0 +1,50 @@
+- name: Create inspect modify and remove a file
+  hosts: my_servers
+  gather_facts: false
+  vars:
+    test_directory: /tmp/ansible-lab02-demo
+    test_file: /tmp/ansible-lab02-demo/test.txt
+  tasks:
+    - name: Create dedicated directory
+      ansible.builtin.file:
+        path: '{{ test_directory }}'
+        state: directory
+        mode: '0700'
+    - name: Create file with initial text
+      ansible.builtin.copy:
+        dest: '{{ test_file }}'
+        content: "Initial content\n"
+        mode: '0600'
+    - name: Read initial text
+      ansible.builtin.slurp:
+        src: '{{ test_file }}'
+      register: initial
+    - name: Check initial text
+      ansible.builtin.assert:
+        that: initial.content | b64decode == 'Initial content' ~ '\n'
+    - name: Change file text
+      ansible.builtin.copy:
+        dest: '{{ test_file }}'
+        content: "Changed content\n"
+        mode: '0600'
+    - name: Read changed text
+      ansible.builtin.slurp:
+        src: '{{ test_file }}'
+      register: changed
+    - name: Check changed text
+      ansible.builtin.assert:
+        that: changed.content | b64decode == 'Changed content' ~ '\n'
+    - name: Remove test file
+      ansible.builtin.file:
+        path: '{{ test_file }}'
+        state: absent
+    - name: Inspect removed file
+      ansible.builtin.stat:
+        path: '{{ test_file }}'
+      register: removed
+    - name: Check file was removed
+      ansible.builtin.assert:
+        that: not removed.stat.exists
+    - name: Remove empty test directory
+      ansible.builtin.command: rmdir {{ test_directory }}
+      changed_when: true

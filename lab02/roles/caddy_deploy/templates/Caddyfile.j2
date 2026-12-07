@@ -1,0 +1,23 @@
+{{ domain_name }} {
+{% if caddy_tls_internal %}
+    tls internal
+{% endif %}
+    root * {{ caddy_root }}
+    file_server
+    header {
+        X-Lab "lab02"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+    log {
+        output file {{ caddy_log }}
+        format json
+        level {{ caddy_log_level }}
+    }
+}
+{% if caddy_external_https_port | int != 443 %}
+
+http://{{ domain_name }} {
+    redir https://{{ domain_name }}:{{ caddy_external_https_port }}{uri} 308
+}
+{% endif %}

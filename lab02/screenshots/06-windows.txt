@@ -1,0 +1,18 @@
+Python urllib.request GET https://localhost:8443/
+ssl.create_default_context(cafile=artifacts/root.crt)
+Certificate chain and hostname verified. HTTP 200.
+
+Accept-Ranges: bytes
+Alt-Svc: h3=":443"; ma=2592000
+Content-Length: 1498
+Content-Type: text/html; charset=utf-8
+Etag: "dn8mlxfob0p7-15m"
+Last-Modified: Mon, 30 Nov 2026 14:47:36 GMT
+Referrer-Policy: no-referrer
+Server: Caddy
+Vary: Accept-Encoding
+X-Content-Type-Options: nosniff
+X-Lab: lab02
+Date: Mon, 30 Nov 2026 14:50:48 GMT
+Connection: close
+
