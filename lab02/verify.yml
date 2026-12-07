@@ -1,0 +1,68 @@
+- name: Verify local Caddy deployment
+  hosts: my_servers
+  gather_facts: false
+  vars_files:
+    - roles/caddy_deploy/defaults/main.yml
+  vars:
+    local_ca: /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt
+  tasks:
+    - name: Request page with certificate verification
+      ansible.builtin.uri:
+        url: https://localhost/
+        ca_path: '{{ local_ca }}'
+        validate_certs: true
+        return_content: true
+      register: page
+      retries: 10
+      delay: 2
+      until: page.status == 200
+
+    - name: Check page and custom headers
+      ansible.builtin.assert:
+        that:
+          - "'Hello world!' in page.content"
+          - page.x_lab == 'lab02'
+          - page.x_content_type_options == 'nosniff'
+          - page.referrer_policy == 'no-referrer'
+
+    - name: Request HTTP redirect
+      ansible.builtin.uri:
+        url: http://localhost/probe?lab=2
+        follow_redirects: none
+        status_code: 308
+      register: redirect
+
+    - name: Check redirect preserves path and query
+      ansible.builtin.assert:
+        that:
+          - redirect.location == 'https://localhost:8443/probe?lab=2'
+
+    - name: Request missing page
+      ansible.builtin.uri:
+        url: https://localhost/lab02-missing-page
+        ca_path: '{{ local_ca }}'
+        validate_certs: true
+        status_code: 404
+
+    - name: Read last access log entry
+      ansible.builtin.command: tail -n 1 {{ caddy_log }}
+      changed_when: false
+      register: access_log
+      retries: 5
+      delay: 1
+      until: "'/lab02-missing-page' in access_log.stdout"
+
+    - name: Check JSON access log
+      ansible.builtin.assert:
+        that:
+          - (access_log.stdout | from_json).status == 404
+          - (access_log.stdout | from_json).request.uri == '/lab02-missing-page'
+
+    - name: Show verification result
+      ansible.builtin.debug:
+        msg:
+          - 'HTTPS: certificate verified using the local Caddy CA'
+          - 'Page: HTTP 200, Hello world!'
+          - 'Headers: X-Lab, X-Content-Type-Options, Referrer-Policy'
+          - 'Redirect: HTTP 308, HTTPS port 8443, path and query preserved'
+          - 'Missing page: HTTP 404, JSON access log confirmed'

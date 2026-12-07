@@ -1,0 +1,70 @@
+$ docker compose exec -T server ansible-playbook verify.yml
+
+PLAY [Verify local Caddy deployment] *******************************************
+
+TASK [Request page with certificate verification] ******************************
+ok: [local_server]
+
+TASK [Check page and custom headers] *******************************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Request HTTP redirect] ***************************************************
+ok: [local_server]
+
+TASK [Check redirect preserves path and query] *********************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Request missing page] ****************************************************
+ok: [local_server]
+
+TASK [Read last access log entry] **********************************************
+ok: [local_server]
+
+TASK [Check JSON access log] ***************************************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Show verification result] ************************************************
+ok: [local_server] => {
+    "msg": [
+        "HTTPS: certificate verified using the local Caddy CA",
+        "Page: HTTP 200, Hello world!",
+        "Headers: X-Lab, X-Content-Type-Options, Referrer-Policy",
+        "Redirect: HTTP 308, HTTPS port 8443, path and query preserved",
+        "Missing page: HTTP 404, JSON access log confirmed"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+local_server               : ok=8    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+$ docker compose exec -T server curl --fail --silent --show-error --head --cacert /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt https://localhost/
+HTTP/2 200 
+accept-ranges: bytes
+alt-svc: h3=":443"; ma=2592000
+content-type: text/html; charset=utf-8
+etag: "dn8mlxfob0p7-15m"
+last-modified: Mon, 30 Nov 2026 14:47:36 GMT
+referrer-policy: no-referrer
+server: Caddy
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-lab: lab02
+content-length: 1498
+date: Mon, 30 Nov 2026 14:47:47 GMT
+
+
+$ docker compose exec -T server caddy version
+v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=
+
+$ docker compose exec -T server supervisorctl status caddy
+caddy                            RUNNING   pid 1306, uptime 0:00:11

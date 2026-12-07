@@ -1,0 +1,2 @@
+[my_servers]
+local_server ansible_host=127.0.0.1 ansible_connection=local caddy_service_manager=supervisor caddy_external_https_port=8443

@@ -1,0 +1,7 @@
+domain_name: localhost
+caddy_tls_internal: true
+caddy_service_manager: systemd
+caddy_root: /var/www/lab02
+caddy_log: /var/log/caddy/access.log
+caddy_log_level: INFO
+caddy_external_https_port: 443

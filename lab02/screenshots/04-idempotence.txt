@@ -1,0 +1,57 @@
+$ docker compose exec -T server ansible-playbook caddy_deploy.yml
+
+PLAY [Configure Caddy] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [local_server]
+
+TASK [caddy_deploy : Check supported platform] *********************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [caddy_deploy : Install repository dependencies] **************************
+ok: [local_server]
+
+TASK [caddy_deploy : Download Caddy signing key] *******************************
+ok: [local_server]
+
+TASK [caddy_deploy : Configure Caddy repository] *******************************
+ok: [local_server]
+
+TASK [caddy_deploy : Install Caddy] ********************************************
+ok: [local_server]
+
+TASK [caddy_deploy : Create site directory] ************************************
+ok: [local_server]
+
+TASK [caddy_deploy : Create log directory] *************************************
+ok: [local_server]
+
+TASK [caddy_deploy : Prepare access log permissions] ***************************
+ok: [local_server]
+
+TASK [caddy_deploy : Copy web page] ********************************************
+ok: [local_server]
+
+TASK [caddy_deploy : Render Caddy configuration] *******************************
+ok: [local_server]
+
+TASK [caddy_deploy : Start Caddy with systemd] *********************************
+skipping: [local_server]
+
+TASK [caddy_deploy : Inspect Caddy process] ************************************
+ok: [local_server]
+
+TASK [caddy_deploy : Start Caddy with supervisor] ******************************
+skipping: [local_server]
+
+TASK [caddy_deploy : Apply pending configuration] ******************************
+
+TASK [caddy_deploy : Wait for HTTPS listener] **********************************
+ok: [local_server]
+
+PLAY RECAP *********************************************************************
+local_server               : ok=13   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
